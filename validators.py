@@ -1,25 +1,26 @@
-import re
-from typing import Any, Optional
+from typing import Any, Dict, List, Optional
 
-def validate_email(email: str) -> bool:
-    """Validate email string format using regex."""
-    pattern = r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
-    return bool(re.match(pattern, email))
+def validate_config(config: Dict[str, Any]) -> bool:
+    """Validate required keys in automation configuration."""
+    required = {"api_key", "endpoint", "retries"}
+    return all(key in config for key in required)
 
-def validate_port(port: Any) -> bool:
-    """Validate integer port range 1-65535."""
-    try:
-        value = int(port)
-        return 1 <= value <= 65535
-    except (ValueError, TypeError):
+def validate_payload(data: List[Dict[str, Any]]) -> bool:
+    """Validate structure of list-based data payloads."""
+    if not isinstance(data, list):
         return False
+    return all("id" in item and "value" in item for item in data)
 
 def sanitize_input(value: Optional[str]) -> str:
-    """Strip whitespace and return empty string if None."""
-    return value.strip() if value else ""
+    """Strip whitespace and normalize string input."""
+    if not value:
+        return ""
+    return str(value).strip()
 
-def check_non_empty(value: Any) -> bool:
-    """Verify input is not empty or null."""
-    if isinstance(value, str):
-        return len(value.strip()) > 0
-    return value is not None
+def is_valid_port(port: int) -> bool:
+    """Check if integer represents a valid network port."""
+    return 1 <= port <= 65535
+
+def validate_response_code(code: int) -> bool:
+    """Verify standard HTTP success range."""
+    return 200 <= code < 300
