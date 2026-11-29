@@ -1,28 +1,30 @@
-from typing import Final, Dict, List
+import os
+from pathlib import Path
 
-# Application-wide configuration constants
+BASE_DIR = Path(__file__).resolve().parent
+LOG_DIR = BASE_DIR / "logs"
+TEMP_DIR = BASE_DIR / "tmp"
 
-TIMEOUT_SECONDS: Final[int] = 30
-MAX_RETRIES: Final[int] = 3
-API_BASE_URL: Final[str] = "https://api.automation-tool-76.io/v1"
+MAX_RETRIES = 3
+TIMEOUT_SECONDS = 30
 
-SUPPORTED_MODES: Final[List[str]] = ["headless", "interactive", "background"]
+DEFAULT_ENCODING = "utf-8"
+SUPPORTED_EXTENSIONS = {".json", ".yaml", ".yml", ".csv"}
 
-DEFAULT_CONFIG: Final[Dict[str, str]] = {
-    "env": "production",
-    "log_level": "INFO",
-    "data_path": "/var/lib/automation-tool-76/data"
+ENV_VAR_PREFIX = "AT76_"
+
+def get_env_variable(name: str, default: str = None) -> str:
+    return os.getenv(f"{ENV_VAR_PREFIX}{name}", default)
+
+LOG_LEVELS = {
+    "DEBUG": 10,
+    "INFO": 20,
+    "WARNING": 30,
+    "ERROR": 40,
+    "CRITICAL": 50
 }
 
-RETRY_BACKOFF_FACTORS: Final[List[float]] = [0.1, 0.5, 1.0, 2.0]
+EXIT_SUCCESS = 0
+EXIT_FAILURE = 1
 
-class ExitCodes:
-    """Standard application exit status codes."""
-    SUCCESS: Final[int] = 0
-    GENERAL_ERROR: Final[int] = 1
-    CONFIG_ERROR: Final[int] = 2
-    NETWORK_ERROR: Final[int] = 3
-
-def get_timeout_buffer() -> float:
-    """Return the base timeout extended by a factor."""
-    return float(TIMEOUT_SECONDS * 1.1)
+VERSION = "1.0.4"
