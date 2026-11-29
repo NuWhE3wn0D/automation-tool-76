@@ -1,27 +1,28 @@
-import functools
-from typing import Any, Callable
+from typing import Final, Dict, List
 
-CACHE_SIZE = 128
-DEFAULT_TIMEOUT = 30
-MAX_RETRIES = 3
+# Application-wide configuration constants
 
-def memoize(func: Callable) -> Callable:
-    @functools.lru_cache(maxsize=CACHE_SIZE)
-    @functools.wraps(func)
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
-        return func(*args, **kwargs)
-    return wrapper
+TIMEOUT_SECONDS: Final[int] = 30
+MAX_RETRIES: Final[int] = 3
+API_BASE_URL: Final[str] = "https://api.automation-tool-76.io/v1"
 
-class PerformanceConfig:
-    __slots__ = ('cache_enabled', 'buffer_size')
+SUPPORTED_MODES: Final[List[str]] = ["headless", "interactive", "background"]
 
-    def __init__(self, cache_enabled: bool = True, buffer_size: int = 4096):
-        self.cache_enabled = cache_enabled
-        self.buffer_size = buffer_size
+DEFAULT_CONFIG: Final[Dict[str, str]] = {
+    "env": "production",
+    "log_level": "INFO",
+    "data_path": "/var/lib/automation-tool-76/data"
+}
 
-    @property
-    def settings(self) -> dict:
-        return {
-            "cache": self.cache_enabled,
-            "buffer": self.buffer_size
-        }
+RETRY_BACKOFF_FACTORS: Final[List[float]] = [0.1, 0.5, 1.0, 2.0]
+
+class ExitCodes:
+    """Standard application exit status codes."""
+    SUCCESS: Final[int] = 0
+    GENERAL_ERROR: Final[int] = 1
+    CONFIG_ERROR: Final[int] = 2
+    NETWORK_ERROR: Final[int] = 3
+
+def get_timeout_buffer() -> float:
+    """Return the base timeout extended by a factor."""
+    return float(TIMEOUT_SECONDS * 1.1)
