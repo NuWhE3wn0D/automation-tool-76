@@ -1,29 +1,27 @@
 import logging
-import sys
-from typing import Optional
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
-class AutomationLogger:
-    def __init__(self, name: str = "automation-tool-76", level: int = logging.INFO):
-        self.logger = logging.getLogger(name)
-        self.logger.setLevel(level)
+def get_logger(name: str, log_file: str = 'automation.log') -> logging.Logger:
+    logger = logging.getLogger(name)
+    logger.setLevel(logging.INFO)
+    
+    if not logger.handlers:
+        log_path = Path(log_file)
+        handler = RotatingFileHandler(
+            log_path,
+            maxBytes=10 * 1024 * 1024,
+            backupCount=5
+        )
         
-        handler = logging.StreamHandler(sys.stdout)
         formatter = logging.Formatter(
-            "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+            '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
         )
         handler.setFormatter(formatter)
+        logger.addHandler(handler)
         
-        if not self.logger.handlers:
-            self.logger.addHandler(handler)
-
-    def info(self, message: str) -> None:
-        self.logger.info(message)
-
-    def error(self, message: str, exc_info: bool = False) -> None:
-        self.logger.error(message, exc_info=exc_info)
-
-    def warning(self, message: str) -> None:
-        self.logger.warning(message)
-
-def get_logger(name: Optional[str] = None) -> logging.Logger:
-    return AutomationLogger(name or "automation-tool-76").logger
+        console_handler = logging.StreamHandler()
+        console_handler.setFormatter(formatter)
+        logger.addHandler(console_handler)
+        
+    return logger
