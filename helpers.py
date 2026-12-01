@@ -1,36 +1,24 @@
 import json
-import logging
-from pathlib import Path
-from typing import Any, Dict, Optional
+import os
+from typing import Any, Dict
 
-logger = logging.getLogger(__name__)
-
-def load_json(path: Path) -> Dict[str, Any]:
+def load_config(file_path: str, defaults: Dict[str, Any]) -> Dict[str, Any]:
+    config = defaults.copy()
+    if not os.path.exists(file_path):
+        return config
+    
     try:
-        with open(path, 'r') as f:
-            return json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError) as e:
-        logger.error(f'failed to load {path}: {e}')
-        return {}
+        with open(file_path, 'r') as f:
+            user_config = json.load(f)
+            config.update(user_config)
+    except (json.JSONDecodeError, IOError):
+        pass
+        
+    return config
 
-def save_json(data: Dict[str, Any], path: Path) -> bool:
+def save_config(file_path: str, config: Dict[str, Any]) -> None:
     try:
-        with open(path, 'w') as f:
-            json.dump(data, f, indent=4)
-        return True
-    except IOError as e:
-        logger.error(f'failed to write {path}: {e}')
-        return False
-
-def ensure_directory(path: Path) -> None:
-    path.mkdir(parents=True, exist_ok=True)
-
-def format_byte_size(size_bytes: int) -> str:
-    for unit in ['B', 'KB', 'MB', 'GB']:
-        if size_bytes < 1024:
-            return f'{size_bytes:.2f}{unit}'
-        size_bytes /= 1024
-    return f'{size_bytes:.2f}TB'
-
-def sanitize_filename(name: str) -> str:
-    return ''.join(c for c in name if c.isalnum() or c in ('-', '_')).strip()
+        with open(file_path, 'w') as f:
+            json.dump(config, f, indent=4)
+    except IOError:
+        pass
