@@ -1,28 +1,19 @@
-import os
-from pathlib import Path
+from typing import Final
 
-BASE_DIR = Path(__file__).resolve().parent
-LOG_DIR = BASE_DIR / "logs"
-TEMP_DIR = BASE_DIR / "temp"
+TIMEOUT_SECONDS: Final[int] = 30
+MAX_RETRIES: Final[int] = 3
+DEFAULT_ENCODING: Final[str] = "utf-8"
+LOG_FORMAT: Final[str] = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
-MAX_RETRIES = 3
-TIMEOUT_SECONDS = 30
+class ExitCodes:
+    """Standard application exit status codes."""
+    SUCCESS: Final[int] = 0
+    ERROR_GENERAL: Final[int] = 1
+    ERROR_CONFIG: Final[int] = 2
+    ERROR_NETWORK: Final[int] = 3
 
-DEFAULT_ENCODING = "utf-8"
-SUPPORTED_EXTENSIONS = {".json", ".yaml", ".yml", ".csv"}
+SUPPORTED_EXTENSIONS: Final[set[str]] = {".json", ".yaml", ".toml"}
 
-ENV_VAR_PREFIX = "AUTOTOOL_"
-
-EXIT_SUCCESS = 0
-EXIT_FAILURE = 1
-
-def ensure_directories():
-    LOG_DIR.mkdir(exist_ok=True)
-    TEMP_DIR.mkdir(exist_ok=True)
-
-class AppConfig:
-    def __init__(self):
-        self.debug = os.getenv(f"{ENV_VAR_PREFIX}DEBUG", "False") == "True"
-        self.workers = int(os.getenv(f"{ENV_VAR_PREFIX}WORKERS", "4"))
-
-GLOBAL_CONFIG = AppConfig()
+def get_timeout_multiplier(base: int) -> int:
+    """Calculate timeout based on base interval."""
+    return base * TIMEOUT_SECONDS
