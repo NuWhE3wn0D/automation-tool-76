@@ -1,45 +1,29 @@
-import concurrent.futures
 import functools
-import itertools
-from typing import Callable, Iterable, List, Sequence, TypeVar
+import time
+from typing import Any, Callable, Dict
 
-T = TypeVar("T")
-R = TypeVar("R")
-
-
-class OptimizedPipeline:
-    def __init__(self, max_workers: int = 8, batch_size: int = 100):
-        self.max_workers = max_workers
-        self.batch_size = batch_size
+class PerformanceOptimizer:
+    _cache: Dict[tuple, Any] = {}
 
     @staticmethod
-    @functools.lru_cache(maxsize=1024)
-    def _cached_transform(val: str) -> str:
-        return val.strip().lower()
+    def memoize(func: Callable) -> Callable:
+        @functools.wraps(func)
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            key = (func.__name__, args, frozenset(kwargs.items()))
+            if key not in PerformanceOptimizer._cache:
+                PerformanceOptimizer._cache[key] = func(*args, **kwargs)
+            return PerformanceOptimizer._cache[key]
+        return wrapper
 
-    def _chunk_iterable(self, iterable: Iterable[T], size: int) -> Iterable[List[T]]:
-        iterator = iter(iterable)
-        while chunk := list(itertools.islice(iterator, size)):
-            yield chunk
+def batch_process(data: list, chunk_size: int = 100) -> list:
+    return [data[i:i + chunk_size] for i in range(0, len(data), chunk_size)]
 
-    def map_parallel(self, func: Callable[[T], R], items: Sequence[T]) -> List[R]:
-        if not items:
-            return []
+@PerformanceOptimizer.memoize
+def compute_heavy_task(n: int) -> int:
+    time.sleep(1)
+    return sum(i * i for i in range(n))
 
-        if len(items) < self.batch_size:
-            return [func(item) for item in items]
-
-        results: List[R] = []
-        chunks = list(self._chunk_iterable(items, self.batch_size))
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=self.max_workers) as executor:
-            futures = [
-                executor.submit(lambda c: [func(x) for x in c], chunk)
-                for chunk in chunks
-            ]
-            for future in concurrent.futures.as_completed(futures):
-                results.extend(future.result())
-        return results
-
-    def normalize_keys(self, keys: List[str]) -> List[str]:
-        return self.map_parallel(self._cached_transform, keys)
+if __name__ == '__main__':
+    data_chunks = batch_process(list(range(1000)))
+    result = compute_heavy_task(100)
+    print(f'Processed {len(data_chunks)} chunks, result: {result}')
