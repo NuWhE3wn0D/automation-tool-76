@@ -1,49 +1,49 @@
 # automation-tool-76
 
-A lightweight, high-performance Python framework designed to streamline repetitive task execution across local and remote environments. This tool abstracts complex CLI operations into a simple, programmatic interface to save development time.
+`automation-tool-76` is a lightweight, high-performance Python utility designed to streamline repetitive filesystem and network administrative tasks. It provides a robust framework for orchestrating background processes with minimal resource overhead.
 
-### Features
+## Features
 
-*   **Task Orchestration:** Execute sequences of system commands with built-in dependency management and error handling.
-*   **Parallel Execution:** Leverage a multi-threaded engine to run independent tasks concurrently, significantly reducing total runtime.
-*   **Modular Plugins:** Extend functionality using custom Python modules or integrate with existing environment variables seamlessly.
-*   **Detailed Logging:** Comprehensive console and file-based output tracking to simplify debugging and auditing of automation workflows.
+*   **Task Scheduling:** Execute custom scripts at precise intervals using a non-blocking asynchronous scheduler.
+*   **Log Aggregation:** Automatically captures and rotates stdout/stderr logs into structured files for easier debugging.
+*   **Environment Validation:** Integrated pre-flight check system to ensure all required dependencies and system variables are active before execution.
+*   **Concurrent Execution:** Leverages `multiprocessing` to handle CPU-bound automation tasks without slowing down the main system thread.
 
-### Installation
+## Installation
 
-Requires Python 3.8+ and `pip`.
+Ensure you have Python 3.9 or higher installed. Clone the repository and install the required dependencies:
 
 ```bash
-# Clone the repository
 git clone https://github.com/Developer/automation-tool-76.git
 cd automation-tool-76
-
-# Install dependencies
 pip install -r requirements.txt
 ```
 
-### Basic Usage
+## Usage
 
-Define your automation logic in a Python script or use the CLI runner to execute a task file.
+To run a task defined in the configuration file, execute the main entry point:
 
-**As a CLI tool:**
 ```bash
-python main.py run --file tasks.yaml
+python main.py --config config/default.yaml --run
 ```
 
-**As a library:**
-```python
-from automation_tool import TaskRunner
+For a dry run to validate your configuration without executing system commands, use the `--dry-run` flag:
 
-runner = TaskRunner()
-runner.add_task("cleanup", "rm -rf ./temp/*")
-runner.execute()
+```bash
+python main.py --config config/default.yaml --dry-run
 ```
 
-### Configuration
-Update the `config.json` file in the root directory to define global execution parameters, timeout thresholds, and directory paths.
+You can also schedule a recurring task directly via the CLI:
 
-### License
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+```bash
+python main.py --task sync_backup --interval 3600
+```
+
+## Contributing
+Contributions are welcome. Please open an issue to discuss proposed features before submitting a pull request.
+
+## License
+
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 Distributed under the MIT License. See `LICENSE` for more information.
