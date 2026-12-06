@@ -1,24 +1,25 @@
-import json
-import os
-from typing import Any, Dict
+import re
 
-def load_config(file_path: str, defaults: Dict[str, Any]) -> Dict[str, Any]:
-    config = defaults.copy()
-    if not os.path.exists(file_path):
-        return config
+class InputValidationError(Exception):
+    pass
+
+def validate_payload(data: dict) -> None:
+    required_keys = {"id", "payload", "timestamp"}
+    if not all(key in data for key in required_keys):
+        raise InputValidationError("missing required keys")
     
-    try:
-        with open(file_path, 'r') as f:
-            user_config = json.load(f)
-            config.update(user_config)
-    except (json.JSONDecodeError, IOError):
-        pass
-        
-    return config
+    if not isinstance(data.get("id"), int) or data["id"] < 0:
+        raise InputValidationError("invalid id format")
 
-def save_config(file_path: str, config: Dict[str, Any]) -> None:
-    try:
-        with open(file_path, 'w') as f:
-            json.dump(config, f, indent=4)
-    except IOError:
-        pass
+def process_input_stream(data_stream: list) -> list:
+    results = []
+    for item in data_stream:
+        try:
+            validate_payload(item)
+            results.append(item)
+        except InputValidationError:
+            continue
+    return results
+
+def sanitize_input(user_input: str) -> str:
+    return re.sub(r'[^a-zA-Z0-9_]', '', user_input)
